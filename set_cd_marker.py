@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import argparse
 import sys
 from os import path, mkdir, listdir
 from shlex import split
@@ -61,9 +62,8 @@ def get_reset_marker(yyyy_mm_dd: str) -> int:
 def start_cd_recording() -> None:
     cachefile_content = get_cachefile_content(const.CD_RECORD_CACHEFILE)
     yyyy_mm_dd = get_current_yyyy_mm_dd_date()
-    cd_num = get_reset_marker(yyyy_mm_dd)
-
     ensure_output_dir_exists(yyyy_mm_dd)
+    cd_num = get_reset_marker(yyyy_mm_dd)
 
     while cachefile_content[1].strip() != "9001":
         filename = path.join(
@@ -173,7 +173,9 @@ def create_cachefile_for_marker(
                 file_writer.write(f"{cachefile_content[3].strip()}\n")
             file_writer.write(f"{unix_milis}\n")
             if initial_run:
-                file_writer.write("1\n")
+                # the cd that start_cd_recording() is about to record, so
+                # readers never see the number of an already finished cd
+                file_writer.write(f"{get_reset_marker(yyyy_mm_dd)}\n")
             else:
                 file_writer.write(f"{cachefile_content[5].strip()}\n")
     except (FileNotFoundError, PermissionError, IOError) as error:
@@ -277,7 +279,7 @@ def update_cue_sheet(
             sys.exit(1)
 
 
-def set_cd_marker() -> None:
+def set_cd_marker(marker_only: bool = False) -> None:
     cachefile_content = get_cachefile_content(const.CD_RECORD_CACHEFILE)
     yyyy_mm_dd = get_current_yyyy_mm_dd_date()
     unix_milis = get_unix_milis()
@@ -288,14 +290,28 @@ def set_cd_marker() -> None:
     ) and ongoing_cd_recording_detected(cachefile_content):
         create_cachefile_for_marker(*cachefile_and_time_data)
         update_cue_sheet(*cachefile_and_time_data)
+    elif marker_only:
+        log("no ongoing cd recording, not starting one (--marker-only)")
     else:
+        # start_cd_recording() writes the cue sheet of the new cd itself
+        ensure_output_dir_exists(yyyy_mm_dd)
         create_cachefile_for_marker(*cachefile_and_time_data, initial_run=True)
-        update_cue_sheet(*cachefile_and_time_data, initial_run=True)
         start_cd_recording()
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Set a cd track marker, or start the cd recording "
+        + "if none is running."
+    )
+    parser.add_argument(
+        "--marker-only",
+        action="store_true",
+        help="only set a marker, never start a new recording "
+        + "(for the scene buttons)",
+    )
+    args = parser.parse_args()
     colorama.init()
     validate_cd_record_config()
     make_sure_file_exists(const.CD_RECORD_CACHEFILE, gui_error_out=True)
-    set_cd_marker()
+    set_cd_marker(marker_only=args.marker_only)
