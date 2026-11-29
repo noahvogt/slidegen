@@ -375,6 +375,12 @@ Instead of cycling like `next_song.py`, `force_song.py` takes an integer as sing
 
 to switch to the scene with song 4.
 
+### set_cd_marker.py
+
+Starts the CD recording if none is running, otherwise sets a track marker (a new track in the cue sheet). With `--marker-only` it never starts a recording, which is what the scene buttons use.
+
+With `--scene <id>` the caller passes the stage scene that is live after the button press, e.g. the VulcanBoard state id of `pending_stage_scene` or `lied` for a song. A marker is then only set when the scene differs from the last one, so switching between the preacher and the slides keeps the sermon in one track. Every `lied` gets a marker. The last scene is kept in `scene.txt` next to the cue sheets of the day. Without `--scene` (the manual marker button) a marker is always set.
+
 ### pause_cd_recording.py / resume_cd_recording.py
 
 Pause the CD recording, e.g. during a prayer that is too far from the microphones to be heard. Both take an optional unix time in milliseconds (`date +%s%3N`) and default to now. The recording itself keeps running, the scripts only note the offset in `pauses-<cd number>.txt` next to the cue sheet.

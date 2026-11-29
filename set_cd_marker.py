@@ -46,6 +46,7 @@ from recording import (
     calc_cuesheet_timestamp,
     apply_cd_pauses_in_background,
 )
+from cd_scenes import is_new_scene, is_valid_scene, read_scene, write_scene
 
 
 def get_reset_marker(yyyy_mm_dd: str) -> int:
@@ -279,24 +280,40 @@ def update_cue_sheet(
             sys.exit(1)
 
 
-def set_cd_marker(marker_only: bool = False) -> None:
+def set_cd_marker(marker_only: bool = False, scene: str | None = None) -> None:
     cachefile_content = get_cachefile_content(const.CD_RECORD_CACHEFILE)
     yyyy_mm_dd = get_current_yyyy_mm_dd_date()
     unix_milis = get_unix_milis()
     cachefile_and_time_data = (cachefile_content, yyyy_mm_dd, unix_milis)
+    day_dir = path.join(expand_dir(const.CD_RECORD_OUTPUT_BASEDIR), yyyy_mm_dd)
 
     if is_valid_cd_record_checkfile(
         *cachefile_and_time_data[:-1]
     ) and ongoing_cd_recording_detected(cachefile_content):
-        create_cachefile_for_marker(*cachefile_and_time_data)
-        update_cue_sheet(*cachefile_and_time_data)
+        last_scene = read_scene(day_dir)
+        if is_new_scene(last_scene, scene):
+            create_cachefile_for_marker(*cachefile_and_time_data)
+            update_cue_sheet(*cachefile_and_time_data)
+        else:
+            log(f"scene '{scene}' is still live, no new cd marker")
+        if scene is not None:
+            write_scene(day_dir, scene)
     elif marker_only:
         log("no ongoing cd recording, not starting one (--marker-only)")
     else:
         # start_cd_recording() writes the cue sheet of the new cd itself
         ensure_output_dir_exists(yyyy_mm_dd)
+        # a scene from an earlier recording of the day must not suppress
+        # the first marker of this one
+        write_scene(day_dir, scene)
         create_cachefile_for_marker(*cachefile_and_time_data, initial_run=True)
         start_cd_recording()
+
+
+def scene_arg(value: str) -> str:
+    if not is_valid_scene(value):
+        raise argparse.ArgumentTypeError(f"invalid scene '{value}'")
+    return value
 
 
 if __name__ == "__main__":
@@ -310,8 +327,15 @@ if __name__ == "__main__":
         help="only set a marker, never start a new recording "
         + "(for the scene buttons)",
     )
+    parser.add_argument(
+        "--scene",
+        type=scene_arg,
+        help="stage scene that is live after the button press, e.g. the "
+        + "pending_stage_scene state id or 'lied'. A marker is only set "
+        + "when it differs from the last one (songs always get one).",
+    )
     args = parser.parse_args()
     colorama.init()
     validate_cd_record_config()
     make_sure_file_exists(const.CD_RECORD_CACHEFILE, gui_error_out=True)
-    set_cd_marker(marker_only=args.marker_only)
+    set_cd_marker(marker_only=args.marker_only, scene=args.scene)
