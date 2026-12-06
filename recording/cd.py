@@ -18,12 +18,12 @@ from os import path, listdir
 from shlex import split
 from subprocess import Popen
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QDialog,
     QApplication,
     QMessageBox,
 )
-from PyQt5.QtCore import (  # pylint: disable=no-name-in-module
+from PyQt6.QtCore import (  # pylint: disable=no-name-in-module
     QTimer,
 )
 
@@ -72,7 +72,7 @@ class CDBurnerGUI:
         self.exit_code = 1
         self.show_burning_msg_box()
         self.start_burn_subprocess()
-        self.app.exec_()
+        self.app.exec()
 
     def burning_successful(self) -> bool:
         if self.exit_code == 0:
@@ -115,7 +115,7 @@ def choose_right_cd_drive(drives: list) -> str:
             return const.CD_RECORD_PREFERED_DRIVE
 
         dialog = RadioButtonDialog(drives, "Choose a CD to Burn")
-        if dialog.exec_() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             log(f"Dialog accepted: {dialog.chosen_sheets}")
             return dialog.chosen_sheets
         log("Warning: Choosing first cd drive...", color="yellow")
@@ -130,7 +130,7 @@ def burn_and_eject_cd(
     cd_num = padded_cd_num.lstrip("0")
     if not cd_drives:
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Error: Could not find a CD-ROM. Please try again",
         )
@@ -149,13 +149,13 @@ def burn_and_eject_cd(
 
     if burn_success:
         InfoMsgBox(
-            QMessageBox.Information,
+            QMessageBox.Icon.Information,
             "Info",
             f"Successfully burned CD #{cd_num}. " + extra_success_msg,
         )
     else:
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             f"Error: Failed to burn CD #{cd_num}.",
         )
@@ -194,7 +194,7 @@ def burn_cds_of_day(yyyy_mm_dd: str) -> None:
                 f"Preview CD's for {yyyy_mm_dd}",
                 AudioSourceFileType.CUESHEET,
             )
-            if dialog.exec_() == QDialog.Accepted:
+            if dialog.exec() == QDialog.DialogCode.Accepted:
                 if not dialog.chosen_audios:
                     sys.exit(0)
                 chosen_sheets = []
@@ -215,7 +215,7 @@ def burn_cds_of_day(yyyy_mm_dd: str) -> None:
 
     except (FileNotFoundError, PermissionError, IOError):
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Error: Could not access directory: "
             + f"'{const.CD_RECORD_OUTPUT_BASEDIR}'",
@@ -225,7 +225,7 @@ def burn_cds_of_day(yyyy_mm_dd: str) -> None:
 
 def exit_as_no_cds_found(target_dir):
     InfoMsgBox(
-        QMessageBox.Critical,
+        QMessageBox.Icon.Critical,
         "Error",
         f"Error: Did not find any CD's in: {target_dir}.",
     )
@@ -247,7 +247,7 @@ def mark_end_of_recording(cachefile_content: list) -> None:
     except (FileNotFoundError, PermissionError, IOError) as error:
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Failed to write to cachefile '{}'. Reason: {}".format(
                 cachefile, error

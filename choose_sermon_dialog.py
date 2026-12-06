@@ -16,7 +16,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import colorama
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QMessageBox,
 )
 
@@ -32,7 +32,7 @@ def choose_and_upload_sermon():
     if msg == "":
         upload_sermon_for_day(yyyy_mm_dd, choose_manually=True)
     elif msg != "ignore":
-        InfoMsgBox(QMessageBox.Critical, "Error", msg)
+        InfoMsgBox(QMessageBox.Icon.Critical, "Error", msg)
 
 
 if __name__ == "__main__":

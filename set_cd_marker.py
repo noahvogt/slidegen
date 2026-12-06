@@ -23,7 +23,7 @@ from subprocess import Popen
 from re import match
 
 import colorama
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -97,7 +97,7 @@ def start_cd_recording() -> None:
         except (FileNotFoundError, PermissionError, IOError) as error:
             app = QApplication
             InfoMsgBox(
-                QMessageBox.Critical,
+                QMessageBox.Icon.Critical,
                 "Error",
                 "Failed to write to cachefile '{}'. Reason: {}".format(
                     cachefile, error
@@ -130,7 +130,7 @@ def ensure_output_dir_exists(date):
     except (FileNotFoundError, PermissionError, IOError) as error:
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Failed to create to cue sheet directory '{}'. Reason: {}".format(
                 cue_sheet_dir, error
@@ -182,7 +182,7 @@ def create_cachefile_for_marker(
     except (FileNotFoundError, PermissionError, IOError) as error:
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Failed to write to cachefile '{}'. Reason: {}".format(
                 cachefile, error
@@ -219,7 +219,7 @@ def update_cue_sheet(
         except (FileNotFoundError, PermissionError, IOError) as error:
             app = QApplication
             InfoMsgBox(
-                QMessageBox.Critical,
+                QMessageBox.Icon.Critical,
                 "Error",
                 "Failed to write to cue sheet file '{}'. Reason: {}".format(
                     cue_sheet_path, error
@@ -270,7 +270,7 @@ def update_cue_sheet(
         except (FileNotFoundError, PermissionError, IOError) as error:
             app = QApplication
             InfoMsgBox(
-                QMessageBox.Critical,
+                QMessageBox.Icon.Critical,
                 "Error",
                 "Failed to write to cue sheet file '{}'. Reason: {}".format(
                     cue_sheet_path, error

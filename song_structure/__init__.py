@@ -23,7 +23,7 @@ against the structure of the song file like "1,R,2,R,3,R".
 - With "R" or in an own order ("1,R,R", "3,1"): taken as written, ranges
   filled in from the structure (the behaviour before).
 
-Only the standard library, so it can be tested without PyQt5 or Wand.
+Only the standard library, so it can be tested without PyQt6 or Wand.
 """
 
 from re import match

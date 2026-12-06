@@ -16,7 +16,7 @@
 import sys
 
 from soundfile import SoundFile, LibsndfileError  # pyright: ignore
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QMessageBox,
 )
 

@@ -18,7 +18,7 @@
 import sys
 
 import colorama
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -36,7 +36,7 @@ def get_force_int() -> int:
     except IndexError:
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "couldn't parse force song integer",
         )
@@ -53,7 +53,7 @@ def exit_if_force_int_is_illegal():
         msg = f"force integer {force_int} cannot be smaller than 1"
     if msg != "":
         app = QApplication
-        InfoMsgBox(QMessageBox.Critical, "Error", msg)
+        InfoMsgBox(QMessageBox.Icon.Critical, "Error", msg)
         del app
         sys.exit(1)
 

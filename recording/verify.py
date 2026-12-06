@@ -17,7 +17,7 @@ import sys
 from os import path
 from re import match
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QMessageBox,
 )
 
@@ -76,7 +76,7 @@ def make_sure_there_is_no_ongoing_cd_recording() -> None:
         get_cachefile_content(const.CD_RECORD_CACHEFILE)
     ):
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Error: Ongoing CD Recording detected",
         )
@@ -90,7 +90,7 @@ def is_legal_sheet_filename(filename: str) -> bool:
 def get_padded_cd_num_from_sheet_filename(filename: str) -> str:
     if not is_legal_sheet_filename(filename):
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             f"Error: filename '{filename}' in illegal format",
         )

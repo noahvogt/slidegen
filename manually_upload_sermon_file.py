@@ -17,7 +17,7 @@
 
 import colorama
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
 )
 
@@ -36,7 +36,7 @@ if __name__ == "__main__":
 
     app = QApplication([])
     dialog = DatePickerDialog()
-    if dialog.exec_():
+    if dialog.exec():
         date = dialog.selected_date()
         yyyy_mm_dd = date.toString("yyyy-MM-dd")
         log("Selected date: {}".format(yyyy_mm_dd))

@@ -16,7 +16,7 @@
 import sys
 import os
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
     QDialog,
@@ -53,7 +53,7 @@ def choose_right_scsi_drive(drives: list) -> str:
 
         # pylint: disable=possibly-used-before-assignment
         dialog = RadioButtonDialog(drives, "Choose a SCSI Drive")
-        if dialog.exec_() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             log(f"Dialog accepted: {dialog.chosen}")
             return dialog.chosen
         log("Warning: Choosing first SCSI drive...", color="yellow")

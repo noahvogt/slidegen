@@ -16,7 +16,7 @@
 import sys
 from os import path
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -44,6 +44,6 @@ def make_sure_file_exists(filename: str, gui_error_out=False) -> None:
             if not gui_error_out:
                 error_msg(msg)
             app = QApplication
-            InfoMsgBox(QMessageBox.Critical, "Error", msg)
+            InfoMsgBox(QMessageBox.Icon.Critical, "Error", msg)
             del app
             sys.exit(1)

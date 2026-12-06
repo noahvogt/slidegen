@@ -17,7 +17,7 @@ import sys
 from re import match
 from enum import Enum
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -75,7 +75,7 @@ def create_cachfile_for_song(song) -> None:
     except (FileNotFoundError, PermissionError, IOError) as error:
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Failed to write to cachefile '{}'. Reason: {}".format(
                 cachefile, error

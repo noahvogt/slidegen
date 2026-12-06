@@ -16,7 +16,7 @@
 import sys
 
 from termcolor import colored
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -30,7 +30,7 @@ class InfoMsgBox:
         self.text = text
         self.icon = icon
         self.show_msg_box()
-        self.app.exec_()
+        self.app.exec()
 
     def show_msg_box(self):
         self.message_box = QMessageBox()

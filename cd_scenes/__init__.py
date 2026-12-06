@@ -22,7 +22,7 @@ switching between the preacher and the slides keeps the sermon in one
 track. Every song is a new track. The last live scene is kept in
 scene.txt next to the cue sheets of the day.
 
-Standard library only on purpose, so it stays testable without PyQt5.
+Standard library only on purpose, so it stays testable without PyQt6.
 """
 
 from os import path, remove

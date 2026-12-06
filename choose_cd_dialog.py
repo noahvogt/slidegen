@@ -16,7 +16,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import colorama
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QMessageBox,
 )
 
@@ -30,7 +30,7 @@ def choose_and_burn_cd():
     if msg == "":
         burn_cds_of_day(yyyy_mm_dd)
     elif msg != "ignore":
-        InfoMsgBox(QMessageBox.Critical, "Error", msg)
+        InfoMsgBox(QMessageBox.Icon.Critical, "Error", msg)
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from datetime import date
 
 import requests
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QCheckBox,
     QComboBox,
@@ -86,12 +86,12 @@ def get_qapp() -> QApplication:
 def show_message(icon: QMessageBox.Icon, title: str, text: str) -> None:
     get_qapp()
     box = QMessageBox(icon, title, text)
-    box.exec_()
+    box.exec()
 
 
 def fail(text: str) -> None:
     log(text, color="red")
-    show_message(QMessageBox.Critical, "Predigt-Upload", text)
+    show_message(QMessageBox.Icon.Critical, "Predigt-Upload", text)
     sys.exit(1)
 
 
@@ -263,7 +263,7 @@ class SermonMetadataDialog(QDialog):  # pylint: disable=too-few-public-methods
         form.addRow("Titel:", self.title_edit)
         self.preacher_box = QComboBox()
         self.preacher_box.setEditable(True)
-        self.preacher_box.setInsertPolicy(QComboBox.NoInsert)
+        self.preacher_box.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.preacher_box.addItems(sorted({p.name for p in preachers}))
         self.preacher_box.setEditText(metadata.preacher)
         form.addRow("Prediger:", self.preacher_box)
@@ -279,8 +279,8 @@ class SermonMetadataDialog(QDialog):  # pylint: disable=too-few-public-methods
         self.sync_guest_flag(metadata.preacher)
 
         buttons = QDialogButtonBox()
-        buttons.addButton(action, QDialogButtonBox.AcceptRole)
-        buttons.addButton("Abbrechen", QDialogButtonBox.RejectRole)
+        buttons.addButton(action, QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton("Abbrechen", QDialogButtonBox.ButtonRole.RejectRole)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -313,7 +313,7 @@ class SermonMetadataDialog(QDialog):  # pylint: disable=too-few-public-methods
                 + "Neu anlegen? (Bei einem Tippfehler «No» wählen und "
                 + "korrigieren.)",
             )
-            if answer != QMessageBox.Yes:
+            if answer != QMessageBox.StandardButton.Yes:
                 return
         super().accept()
 
@@ -402,7 +402,7 @@ def upload_sermon_to_website(audiofile: str, yyyy_mm_dd: str) -> None:
             f"Für den {german_date(yyyy_mm_dd)} gibt es schon die Predigt "
             + f"«{existing.get('titel')}».\nErsetzen?",
         )
-        if answer != QMessageBox.Yes:
+        if answer != QMessageBox.StandardButton.Yes:
             sys.exit(0)
         replace = True
         # values of the existing sermon where the plan has none
@@ -430,7 +430,7 @@ def upload_sermon_to_website(audiofile: str, yyyy_mm_dd: str) -> None:
         get_audio_duration(audiofile),
         replace,
     )
-    if dialog.exec_() != QDialog.Accepted:
+    if dialog.exec() != QDialog.DialogCode.Accepted:
         log("sermon upload canceled")
         sys.exit(0)
     metadata = dialog.metadata()
@@ -456,7 +456,7 @@ def upload_sermon_to_website(audiofile: str, yyyy_mm_dd: str) -> None:
         text += "\n\nHinweis: " + "\n".join(warnings)
     log(text)
     show_message(
-        QMessageBox.Warning if warnings else QMessageBox.Information,
+        QMessageBox.Icon.Warning if warnings else QMessageBox.Icon.Information,
         "Predigt-Upload",
         text,
     )

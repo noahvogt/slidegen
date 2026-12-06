@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QDialog,
     QVBoxLayout,
     QRadioButton,
@@ -26,7 +26,7 @@ from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
     QFileDialog,
 )
 
-from PyQt5.QtCore import QDate  # pylint: disable=no-name-in-module
+from PyQt6.QtCore import QDate  # pylint: disable=no-name-in-module
 
 
 class RadioButtonDialog(QDialog):  # pylint: disable=too-few-public-methods
@@ -103,9 +103,9 @@ class DatePickerDialog(QDialog):  # pylint: disable=too-few-public-methods
 
 def get_mp3_file_via_picker_dialog(parent=None) -> str | None:
     dialog = QFileDialog(parent)
-    dialog.setFileMode(QFileDialog.ExistingFile)
+    dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
     dialog.setNameFilter("MP3 Files (*.mp3)")
-    if dialog.exec_():
+    if dialog.exec():
         selected_files = dialog.selectedFiles()
         # Return the first selected file
         return selected_files[0]

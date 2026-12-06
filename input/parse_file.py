@@ -16,7 +16,7 @@
 import sys
 from re import match
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -107,7 +107,7 @@ def get_cachefile_content(cachefile: str, suppress_error=False) -> list:
             return ["0", "0", "0", "0", "0", "0"]
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "Failed to access cachefile in '{}'. Reason: {}".format(
                 expanded_path, error

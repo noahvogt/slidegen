@@ -52,7 +52,7 @@ APP = None  # the QApplication, kept alive for all dialogs
 
 def qt():
     # pylint: disable=import-outside-toplevel,global-statement
-    from PyQt5.QtWidgets import QApplication
+    from PyQt6.QtWidgets import QApplication
 
     global APP
     if QApplication.instance() is None:
@@ -63,15 +63,15 @@ def qt():
 def message(text: str, error: bool = False) -> None:
     print(text)
     # pylint: disable=import-outside-toplevel
-    from PyQt5.QtWidgets import QMessageBox
+    from PyQt6.QtWidgets import QMessageBox
 
     qt()
     box = QMessageBox(
-        QMessageBox.Critical if error else QMessageBox.Information,
+        QMessageBox.Icon.Critical if error else QMessageBox.Icon.Information,
         "Folien aus dem Ablauf",
         text,
     )
-    box.exec_()
+    box.exec()
 
 
 def german_date(yyyy_mm_dd: str) -> str:
@@ -200,8 +200,8 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
     # pylint: disable=import-outside-toplevel
     import threading
 
-    from PyQt5.QtCore import QObject, Qt, QTimer, pyqtSignal
-    from PyQt5.QtWidgets import (
+    from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal
+    from PyQt6.QtWidgets import (
         QComboBox,
         QDialog,
         QDialogButtonBox,
@@ -255,9 +255,9 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
                  "", item.order or "keine Folien", notes_of(item)]
         for col, text in enumerate(cells):
             cell = QTableWidgetItem(text)
-            cell.setFlags(cell.flags() & ~Qt.ItemIsEditable)
+            cell.setFlags(cell.flags() & ~Qt.ItemFlag.ItemIsEditable)
             if col == 4 and any(not w.startswith("Alternative:") for w in item.warnings):
-                cell.setForeground(Qt.darkRed)
+                cell.setForeground(Qt.GlobalColor.darkRed)
             table.setItem(row, col, cell)
         if len(item.files) > 1:
             box = QComboBox()
@@ -277,14 +277,14 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
     table.setWordWrap(True)
     header = table.horizontalHeader()
     for col in range(4):
-        header.setSectionResizeMode(col, QHeaderView.ResizeToContents)
-    header.setSectionResizeMode(4, QHeaderView.Stretch)
+        header.setSectionResizeMode(col, QHeaderView.ResizeMode.ResizeToContents)
+    header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
     # row heights only once the notes column has its final width
     header.sectionResized.connect(lambda *_: table.resizeRowsToContents())
     layout.addWidget(table)
     buttons = QDialogButtonBox()
-    make_button = buttons.addButton("Folien erzeugen", QDialogButtonBox.AcceptRole)
-    buttons.addButton("Abbrechen", QDialogButtonBox.RejectRole)
+    make_button = buttons.addButton("Folien erzeugen", QDialogButtonBox.ButtonRole.AcceptRole)
+    buttons.addButton("Abbrechen", QDialogButtonBox.ButtonRole.RejectRole)
     buttons.rejected.connect(dialog.reject)
     layout.addWidget(buttons)
     pages.addWidget(page)
@@ -294,7 +294,7 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
     layout = QVBoxLayout(page)
     layout.addStretch()
     status = QLabel("Folien werden vorbereitet …")
-    status.setAlignment(Qt.AlignCenter)
+    status.setAlignment(Qt.AlignmentFlag.AlignCenter)
     bar = QProgressBar()
     layout.addWidget(status)
     layout.addWidget(bar)
@@ -304,16 +304,16 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
     layout = QVBoxLayout(page)
     # icon and text as in a QMessageBox, so a problem is seen at once
     icon = QLabel()
-    icon.setAlignment(Qt.AlignCenter)
+    icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
     result = QLabel()
     result.setWordWrap(True)
-    result.setAlignment(Qt.AlignCenter)
+    result.setAlignment(Qt.AlignmentFlag.AlignCenter)
     layout.addStretch()
     layout.addWidget(icon)
     layout.addWidget(result)
     layout.addStretch()
     close = QDialogButtonBox()
-    close.addButton("Schliessen", QDialogButtonBox.AcceptRole)
+    close.addButton("Schliessen", QDialogButtonBox.ButtonRole.AcceptRole)
     close.accepted.connect(dialog.accept)
     layout.addWidget(close)
     pages.addWidget(page)
@@ -330,9 +330,9 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
     def on_done(text: str, level: str) -> None:
         dialog.busy = False
         standard = {
-            "information": QStyle.SP_MessageBoxInformation,
-            "warning": QStyle.SP_MessageBoxWarning,
-            "critical": QStyle.SP_MessageBoxCritical,
+            "information": QStyle.StandardPixmap.SP_MessageBoxInformation,
+            "warning": QStyle.StandardPixmap.SP_MessageBoxWarning,
+            "critical": QStyle.StandardPixmap.SP_MessageBoxCritical,
         }[level]
         icon.setPixmap(dialog.style().standardIcon(standard).pixmap(64, 64))
         result.setText(text)
@@ -358,7 +358,7 @@ def run_window(plan: list[PlanItem], service: dict, yyyy_mm_dd: str, songs: dict
 
     make_button.clicked.connect(start)
     QTimer.singleShot(0, table.resizeRowsToContents)
-    dialog.exec_()
+    dialog.exec()
     return made["ok"]
 
 

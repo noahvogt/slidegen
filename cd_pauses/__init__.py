@@ -15,7 +15,7 @@
 
 """Cut pauses (e.g. a prayer) out of a finished CD recording.
 
-Standard library only on purpose, so it stays testable without PyQt5.
+Standard library only on purpose, so it stays testable without PyQt6.
 """
 
 from .events import (

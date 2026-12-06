@@ -3,7 +3,7 @@ requests
 termcolor
 colorama
 obsws_python
-PyQt5
+PyQt6
 pycdio
 soundfile
 Flask

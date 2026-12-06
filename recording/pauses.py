@@ -29,7 +29,7 @@ from re import match
 from threading import Thread
 from time import sleep
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QMessageBox,
 )
 from psutil import pid_exists
@@ -234,7 +234,7 @@ def apply_pending_cd_pauses(yyyy_mm_dd: str) -> None:
             apply_cd_pauses(yyyy_mm_dd, cd_num)
         except CUT_ERRORS as error:
             InfoMsgBox(
-                QMessageBox.Warning,
+                QMessageBox.Icon.Warning,
                 "Warning",
                 f"Could not cut the pauses out of CD #{cd_num}, "
                 + f"it still contains them. Reason: {error}",

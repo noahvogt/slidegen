@@ -15,7 +15,7 @@
 
 import sys
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -128,7 +128,7 @@ def general_config_validator(needed_constants: dict, gui_error_out=False) -> Non
             if not gui_error_out:
                 error_msg(msg)
             app = QApplication
-            InfoMsgBox(QMessageBox.Critical, "Error", msg)
+            InfoMsgBox(QMessageBox.Icon.Critical, "Error", msg)
             del app
             sys.exit(1)
 

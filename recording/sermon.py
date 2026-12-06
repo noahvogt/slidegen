@@ -22,7 +22,7 @@ from re import match
 from subprocess import Popen
 import ftplib
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
     QInputDialog,
@@ -106,7 +106,7 @@ def make_sermon_mp3(source_audio: str, target_audio: str) -> None:
         except (FileNotFoundError, PermissionError, IOError) as error:
             app = QApplication([])
             InfoMsgBox(
-                QMessageBox.Critical,
+                QMessageBox.Icon.Critical,
                 "Error",
                 f"could not move '{source_audio}'to '{target_audio}'",
             )
@@ -124,7 +124,7 @@ def make_sermon_mp3(source_audio: str, target_audio: str) -> None:
     if process.returncode not in [255, 0]:
         app = QApplication([])
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "ffmpeg terminated with " + f"exit code {process.returncode}",
         )
@@ -150,7 +150,7 @@ def generate_wav_for_segment(segment: SermonSegment) -> None:
     if process.returncode not in [255, 0]:
         app = QApplication([])
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "ffmpeg terminated with " + f"exit code {process.returncode}",
         )
@@ -223,7 +223,7 @@ def get_possible_sermon_segments_of_day(yyyy_mm_dd: str) -> list[SermonSegment]:
         CustomException,
     ) as error:
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             f"Error: Could not parse sermon segments. Reason: {error}",
         )
@@ -273,7 +273,7 @@ def upload_sermon_to_ftp_server(audiofile: str) -> None:
             sys.exit(0)
         if wanted_filename in disallowed_filenames:
             InfoMsgBox(
-                QMessageBox.Critical,
+                QMessageBox.Icon.Critical,
                 "Error",
                 "Error: filename already exists.",
             )
@@ -287,7 +287,7 @@ def upload_sermon_to_ftp_server(audiofile: str) -> None:
             session.storbinary(f"STOR {path.split(mp3_final_path)[1]}", file)
         session.quit()
         InfoMsgBox(
-            QMessageBox.Information,
+            QMessageBox.Icon.Information,
             "Success",
             f"Sermon '{mp3_final_path}' uploaded successfully.",
         )
@@ -298,7 +298,7 @@ def upload_sermon_to_ftp_server(audiofile: str) -> None:
         IOError,
     ) as error:
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             f"Error: Could not connect to ftp server. Reason: {error}",
         )
@@ -336,7 +336,7 @@ def no_cd_recording_exit(yyyy_mm_dd: str) -> None:
             + "verwenden."
         )
     log(text, color="yellow")
-    show_message(QMessageBox.Information, "Predigt-Upload", text)
+    show_message(QMessageBox.Icon.Information, "Predigt-Upload", text)
     sys.exit(1)
 
 
@@ -373,7 +373,7 @@ def manually_choose_and_upload_segments(segments, yyyy_mm_dd):
         f"Preview CD's for {yyyy_mm_dd}",
         AudioSourceFileType.WAVE,
     )
-    if dialog.exec_() == QDialog.Accepted:
+    if dialog.exec() == QDialog.DialogCode.Accepted:
         if not dialog.chosen_audios:
             sys.exit(0)
         chosen_wave_paths = []
@@ -404,7 +404,7 @@ def create_concat_file(file_path: str, wave_paths: list[str]) -> None:
     except (FileNotFoundError, PermissionError, IOError) as error:
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             f"Failed to write to '{file_path}'. Reason: {error}",
         )
@@ -422,7 +422,7 @@ def merge_files_with_ffmpeg(concat_file_path, target_dir) -> None:
     if process.returncode not in [255, 0]:
         app = QApplication([])
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             "ffmpeg terminated with " + f"exit code {process.returncode}",
         )

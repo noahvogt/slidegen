@@ -18,7 +18,7 @@ from os import path, listdir
 from re import match
 from dataclasses import dataclass
 
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QDialog,
     QVBoxLayout,
@@ -31,11 +31,11 @@ from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
     QScrollArea,
     QWidget,
 )
-from PyQt5.QtMultimedia import (  # pylint: disable=no-name-in-module
+from PyQt6.QtMultimedia import (  # pylint: disable=no-name-in-module
+    QAudioOutput,
     QMediaPlayer,
-    QMediaContent,
 )
-from PyQt5.QtCore import (  # pylint: disable=no-name-in-module
+from PyQt6.QtCore import (  # pylint: disable=no-name-in-module
     QSize,
     QUrl,
     QTimer,
@@ -80,6 +80,9 @@ class WaveAndSheetPreviewChooserGUI(
         self.check_buttons = []
 
         self.player = QMediaPlayer()
+        # Qt 6: no sound without an audio output, keep a reference to it
+        self.audio_output = QAudioOutput()
+        self.player.setAudioOutput(self.audio_output)
 
         self.chosen_audios = []
         self.position_labels = []
@@ -166,24 +169,29 @@ class WaveAndSheetPreviewChooserGUI(
         time_label.setMinimumSize(QSize(90, 10))
         return time_label
 
+    def loaded_file(self) -> str | None:
+        """File name of the audio loaded in the player, None if none."""
+        source = self.player.source()
+        if source.isEmpty():
+            return None
+        return path.basename(source.toLocalFile())
+
     def play_audio(self, rel_path: str) -> None:
-        if self.player.state() == QMediaPlayer.PausedState:  # pyright: ignore
-            media = self.player.media()
-            if media.isNull():
-                return
-            if path.split(media.canonicalUrl().toString())[1] == rel_path:
+        if (
+            self.player.playbackState()
+            == QMediaPlayer.PlaybackState.PausedState
+        ):
+            if self.loaded_file() == rel_path:
                 self.player.play()
         else:
             url = QUrl.fromLocalFile(path.join(self.base_dir, rel_path))
-            content = QMediaContent(url)
-            self.player.setMedia(content)
+            self.player.setSource(url)
             self.player.play()
 
     def update_position(self) -> None:
-        media = self.player.media()
-        if media.isNull():
+        playing_path = self.loaded_file()
+        if playing_path is None:
             return
-        playing_path = path.split(media.canonicalUrl().toString())[1]
         for label_construct in self.position_labels:
             if label_construct.rel_path == playing_path:
                 old_text = label_construct.label.text()
@@ -194,18 +202,12 @@ class WaveAndSheetPreviewChooserGUI(
                 label_construct.label.setText(f"{mins:02}:{secs:02}{old_text}")
 
     def stop_player(self, rel_path: str) -> None:
-        media = self.player.media()
-        if media.isNull():
-            return
-        if path.split(media.canonicalUrl().toString())[1] == rel_path:
+        if self.loaded_file() == rel_path:
             self.player.stop()
             self.update_position()
 
     def seek_by(self, rel_path: str, seek_by_milis) -> None:
-        media = self.player.media()
-        if media.isNull():
-            return
-        if path.split(media.canonicalUrl().toString())[1] == rel_path:
+        if self.loaded_file() == rel_path:
             position = self.player.position()
             self.player.setPosition(position + seek_by_milis)
             self.update_position()
@@ -217,10 +219,7 @@ class WaveAndSheetPreviewChooserGUI(
         self.seek_by(rel_path, -10000)
 
     def pause_player(self, rel_path: str) -> None:
-        media = self.player.media()
-        if media.isNull():
-            return
-        if path.split(media.canonicalUrl().toString())[1] == rel_path:
+        if self.loaded_file() == rel_path:
             self.player.pause()
 
     def get_scroll_area_layout(self):
@@ -237,7 +236,7 @@ class WaveAndSheetPreviewChooserGUI(
         stop_button = QPushButton("")
         stop_button.setMinimumSize(QSize(40, 40))
         stop_button.setMaximumSize(QSize(40, 40))
-        pixmapi = getattr(QStyle, icon_name)
+        pixmapi = getattr(QStyle.StandardPixmap, icon_name)
         icon = self.style().standardIcon(pixmapi)  # pyright: ignore
         stop_button.setIcon(icon)
         return stop_button
@@ -322,7 +321,7 @@ def choose_archive_day(strings: ArchiveTypeStrings) -> list[str]:
         dialog = RadioButtonDialog(
             dirs, "Choose a " + f"{strings.action_to_choose}"
         )
-        if dialog.exec_() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             log(f"{strings.action_ing_form} for day: {dialog.chosen}")
             return ["", dialog.chosen]
         return ["ignore", ""]

@@ -19,7 +19,7 @@ import sys
 from time import sleep
 
 import colorama
-from PyQt5.QtWidgets import (  # pylint: disable=no-name-in-module
+from PyQt6.QtWidgets import (  # pylint: disable=no-name-in-module
     QApplication,
     QMessageBox,
 )
@@ -59,7 +59,7 @@ def stop_cd_recording() -> None:
         except ProcessLookupError:
             app = QApplication
             InfoMsgBox(
-                QMessageBox.Critical,
+                QMessageBox.Icon.Critical,
                 "Error",
                 "Recording not running, cannot be stopped.",
             )
@@ -70,7 +70,7 @@ def stop_cd_recording() -> None:
         if cachefile_content[1].strip() == "9001":
             app = QApplication
             InfoMsgBox(
-                QMessageBox.Warning,
+                QMessageBox.Icon.Warning,
                 "Warning",
                 "CD Recording stopped already.",
             )
@@ -79,7 +79,7 @@ def stop_cd_recording() -> None:
 
         app = QApplication
         InfoMsgBox(
-            QMessageBox.Critical,
+            QMessageBox.Icon.Critical,
             "Error",
             f"CD Record Checkfile {filename} is invalid.",
         )

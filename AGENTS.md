@@ -8,7 +8,7 @@ Production runs on the livestreaming PC (Fedora Silverblue, inside the `python_v
 
 - **Entry points (repo root)** are thin: `colorama.init()`, a `validate_*_config()` call from `input/`, then a call into a package. Keep them that way.
   - `slidegen.py` → renders slides for one song file (`SRC_PATH DEST_DIR PROMPT_INPUT`).
-  - `auto_slides.py [--datum YYYY-MM-DD] [--dry-run]` → slides from the Ablauf (VulcanBoard button `folien_aus_ablauf`): gottesdienst.json (`SERMON_UPLOAD_SERVICE_INFO_URL`) → plan per "Lied N" folder (`song_plan/`) → Qt overview to confirm → slides + OBS slideshow inputs. `--dry-run` only prints the plan and needs no PyQt5/Wand/OBS.
+  - `auto_slides.py [--datum YYYY-MM-DD] [--dry-run]` → slides from the Ablauf (VulcanBoard button `folien_aus_ablauf`): gottesdienst.json (`SERMON_UPLOAD_SERVICE_INFO_URL`) → plan per "Lied N" folder (`song_plan/`) → Qt overview to confirm → slides + OBS slideshow inputs. `--dry-run` only prints the plan and needs no PyQt6/Wand/OBS.
   - `ssync.py` → interactive wrapper: sync the song repo (rclone/Nextcloud), choose songs via fzf, generate slides into the OBS dirs, push them to OBS via WebSocket.
   - `next_song.py` / `previous_song.py` / `force_song.py`, `next_slide.py` / `previous_slide.py` → OBS scene/slide switching (`song_switcher/`).
   - `set_cd_marker.py` (starts the recording if none is running, otherwise sets a track marker; with `--marker-only`, used by the scene buttons, it never starts one; with `--scene <id>` it only sets a marker when the live stage scene changes, see `cd_scenes/`), `stop_cd_recording.py`, `pause_cd_recording.py` / `resume_cd_recording.py` (only note pauses in `pauses-<cd>.txt`; they are cut out once the CD is finished, see `recording/pauses.py`), `choose_cd_dialog.py` / `burn_cds_of_today.py` → CD recording and burning (`recording/`).
@@ -30,12 +30,12 @@ Production runs on the livestreaming PC (Fedora Silverblue, inside the `python_v
 ## Conventions
 
 - Match the surrounding style: black-style formatting with lines ≤ 79 columns, type hints, `# pylint: disable=...` only where needed, `pyrightconfig.json` for type checking.
-- Scripts run from VulcanBoard have no visible terminal. Report errors to the user through the PyQt5 dialogs (`utils.InfoMsgBox`, `gui_error_out=True`), not only through `log`/`warn`.
+- Scripts run from VulcanBoard have no visible terminal. Report errors to the user through the PyQt6 dialogs (`utils.InfoMsgBox`, `gui_error_out=True`), not only through `log`/`warn`.
 - Wrappers start the Qt scripts with `QT_QPA_PLATFORM=wayland`.
 - State between button presses lives in small cache files (`NEXTSONG_CACHE_FILE`, `CD_RECORD_CACHEFILE`). The CD cache file has a fixed 6-line format checked in `recording/verify.py` (date, last marker, ffmpeg PID, start ms, last-track ms, CD number). Change the writer, the validator and all readers together.
 - The CD recording records from the PipeWire source `studiolive_main_mix` (set via `CD_RECORD_FFMPEG_INPUT_ARGS` on the PC). Tracks shorter than `CD_RECORD_MIN_TRACK_MILIS` are prevented on purpose (audio CD limitation).
 - Windows support (`requirements-win32.txt`, `os_agnostic/`) still exists in the code, but production is Linux. Don't remove it without asking.
-- Tests: `python -m unittest discover tests` from the repo root (only the standard library). So far they cover `song_structure/` (verse prompt → slide order), `cd_pauses/`, `cd_scenes/` and `song_files/`, which has no third-party imports on purpose; keep new pure logic like that so it stays testable without PyQt5/Wand. Slide rendering itself is not tested: run `slidegen.py` on a song file with a temporary `DEST_DIR`.
+- Tests: `python -m unittest discover tests` from the repo root (only the standard library). So far they cover `song_structure/` (verse prompt → slide order), `cd_pauses/`, `cd_scenes/` and `song_files/`, which has no third-party imports on purpose; keep new pure logic like that so it stays testable without PyQt6/Wand. Slide rendering itself is not tested: run `slidegen.py` on a song file with a temporary `DEST_DIR`.
 
 ## Safety
 
